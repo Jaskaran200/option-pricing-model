@@ -1,11 +1,38 @@
-# option-pricing-model
+# USD/CNY Options: Pricing, Volatility Forecasting and Risk
 
-Option Pricing on USD/CNY Project Overview This project focuses on pricing options for the USD/CNY currency pair using quantitative models implemented in Python. It involves financial data analysis, option pricing models, and visualization. Files Option_Pricing_USD_CNY_Jaskaran.ipynb • A Jupyter notebook that: Loads and processes historical USD/CNY exchange rate data. Implements option pricing models (likely Black-Scholes, Binomial, Monte Carlo, or others). Calculates option prices based on market data. Includes visualization of data trends and model outputs. 2. USDCNY.csv Contains historical exchange rate data for USD/CNY. This dataset is used as input for the option pricing models in the notebook. Features Data cleaning and preprocessing. Volatility estimation. Implementation of option pricing models. Visualization of exchange rate trends and option pricing results. Sensitivity analysis on model parameters (optional depending on implementation). Requirements Python 3.x Libraries used (you can install via pip install): numpy pandas matplotlib scipy yfinance (if live data retrieval is included) mplfinance (if candlestick plots are used) jupyter (for running the notebook) How to Run
+Pricing, volatility forecasting, Value-at-Risk and delta hedging for USD/CNY, with out-of-sample tests from January 2022 to April 2025.
 
-Install the required libraries.
+## Key results
+| Question | Result |
+|---|---|
+| Best one-day volatility forecast (QLIKE) | GARCH(1,1) with Student-t errors, ahead of EWMA, GARCH-normal and 63-day rolling |
+| 99% one-day VaR, about 8.4 breaches expected | GARCH-t: 9 (Kupiec p = 0.83). GARCH-normal: 19 (p = 0.002), rejected |
+| Delta hedging a short 1-month ATM call, 39 trades | P&L standard deviation falls from 103 bp (unhedged) to 25 bp (hedged) |
+| Monte Carlo variance reduction | Control variate: about 3x. Antithetic: about 1.5x |
 
-Open the notebook Option_Pricing_USD_CNY_Jaskaran.ipynb using Jupyter Notebook or Jupyter Lab.
+## Contents
+- `Option_Pricing_USD_CNY_Jaskaran.ipynb`: analysis with saved outputs
+- `fxoptions.py`: Garman-Kohlhagen, Greeks, CRR (European and American), Monte Carlo, GARCH by maximum likelihood, VaR test, hedging
+- `test_fxoptions.py`: put-call parity, method agreement, Greeks against finite differences, hedging on simulated paths
+- `USDCNY.csv`: daily data from Yahoo Finance
 
-Make sure the USDCNY.csv file is in the same directory as the notebook.
+## Method notes
+- Sample starts 12 August 2015, after the reform of the CNY fixing.
+- Yahoo data has one-day spikes that reverse. Removing prints more than 0.75% from the 5-day centred median drops 26 points and moves lag-1 autocorrelation from -0.16 to -0.05.
+- GARCH parameters are estimated on 2015-2021 only.
+- CNY is the domestic currency (`r`), USD the foreign currency (`q`).
 
-Run all cells to process the data and view results. Applications Understanding how exchange rate options are priced. Exploring model behavior for emerging market currency pairs like USD/CNY. Educational use for financial modeling and quantitative finance students.
+## Limitations
+- Rates are constant assumptions (CNY 2%, USD 5%), including through the hedging backtest.
+- Options are priced with forecast volatility; no market option quotes are used.
+- The cleaning rule looks two days ahead, so it is a data-quality step, not a trading signal, and the results depend on its threshold.
+- Weekly and daily hedging give similar risk here, unlike on simulated data, so more frequent hedging added little on this series.
+- 39 hedging trades and about 840 test days are small samples.
+- The data is for onshore USD/CNY; the analysis ignores trading restrictions on that market.
+
+## Run
+```
+pip install -r requirements.txt
+pytest
+jupyter notebook Option_Pricing_USD_CNY_Jaskaran.ipynb
+```
